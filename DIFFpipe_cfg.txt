@@ -1,0 +1,108 @@
+# -----------------------------------------------------------------
+# DIFFpipe.txt - configuration for DIFFpipe.sh
+# All values here can be overridden at call-time by env vars, e.g.:
+#   DRY_RUN=1 ./DIFFpipe.sh /data/bids /data/derivatives
+# -----------------------------------------------------------------
+
+# -- Core Paths ---------------------------------------------------
+# Path to the QSIPrep singularity image
+
+CONTAINER_IMAGE="${WORK}/qsiprep.sif"
+
+# Path to the FreeSurfer license file
+# Defaults to $FREESURFER_HOME/license.txt if left empty
+
+FS_LICENSE=""
+
+# Path to the TemplateFlow folder
+# Defaults to $TEMPLATEFLOW_HOME if left empty. Please make sure to  
+# download the MNI152NLin6Asym_res-${OUTPUT_RES} template beforehand
+
+TEMPLATEFLOW_DIR=""
+
+# -- Session ----------------------------------------------------
+# List of space separated session identifiers to analyze (e.g. T0 T1).
+# Leave empty to process all available longitudinal sessions
+
+SESSIONS_FILTER=""
+
+# -- Lesion -------------------------------------------------------
+# Type of lesion mask to be used by cost-function masking and/or by VBG.
+# Available options for glioma patients are: core, edema, edemacore and necrosis
+# edemacore is the recommended option for both VGB and cost-function masking
+# Leave empty if working with stroke patients
+
+LESION_TYPE=""
+
+# -- QSIPrep Settings ---------------------------------------------
+# Spatial resolution for the output grid (in mm)
+# Defaults to 2mm if left empty
+
+OUTPUT_RES=2
+
+# -- Pipeline behaviour -------------------------------------------
+# Print the commands without actually running them
+# Defaults to 0 if left empty, set to 1 to enable
+
+DRY_RUN=0
+
+# Skip subjects whose .html output summary already exists
+# Defaults to 1 if left empty, set to 0 to disable
+
+SKIP_EXISTING=1
+
+# Delete the per-subject work directories after each run (both fMRIPrep and VBG)
+# Defaults to 0 if left empty, set to 1 to enable
+
+CLEAN_WORK=1
+
+# -- MRtrix3 Post-Processing --------------------------------------
+# Run MRtrix3 to compute FA, MD, AD, RD maps and mask out lesions
+# Requires MRtrix3 to be loaded in the environment
+# Defaults to 1 if left empty
+
+COMPUTE_TENSORS=1
+
+# -- Virtual Brain Grafting (VBG) ---------------------------------
+# VBG patches lesioned or artefact-corrupted T1w images with healthy
+# donor tissue from a template brain before running fMRIPrep, so that
+# surface reconstruction and normalisation are not derailed by the
+# lesion.  The grafted image is used only for preprocessing; the
+# original image is preserved in your BIDS directory unchanged
+#
+# Reference: Llorens et al. (2021) NeuroImage — "Virtual brain
+#   grafting: Patching lesioned brains with healthy tissue"
+# Tool:      https://github.com/KUL-Radiology/VBG
+#
+# Workflow per subject:
+#   1. Locate the subject's lesion mask in VBG_LESION_DIR
+#   2. Call VBG_BIN to produce a grafted T1w NIfTI
+#   3. [Run FastSurfer on the grafted T1w]
+#   4. Build a lightweight patched BIDS tree (symlinks + swapped T1w)
+#   5. Run fMRIPrep against the patched tree
+#
+# If no lesion mask is found for a subject, behaviour is controlled
+# by VBG_FALLBACK (see below)
+
+# Path to the KUL_VBG.sh binary
+# Auto-discovered from PATH if left empty, override here or at call-time
+
+VBG_BIN="${WORK}/KUL_VBG/KUL_VBG.sh"
+
+# Enable VBG for all subjects
+# Defaults to 0 if left empty, set to 1 to enable
+
+VBG_ENABLED=1
+
+# What to do when a subject has no lesion mask, or when VBG itself fails:
+#   1 = run the standard (un-grafted) fMRIPrep pipeline for that subject
+#   0 = skip the subject entirely and mark it in the summary
+# Defaults to 1 if left empty, set to 0 to disable
+
+VBG_FALLBACK=0
+
+# Path to inpainted T1w image
+# Tries to find it automatically if it's a parent folder's path
+# Absolute paths work for single-subject runs only
+
+GRAFTED_T1W=""
