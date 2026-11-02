@@ -376,7 +376,8 @@ EOF
 
     QSI_DONE=0
     if [ "${HAS_SESSION}" = "1" ]; then
-        if [ -f "${OUT_DIR}/sub-${PARTICIPANT_LABEL}${SES_TAG}.html" ] || \
+        if [ -f "${OUT_DIR}/sub-${SUBJECT_LABEL}${SES_PATH}/sub-${PARTICIPANT_LABEL}${SES_TAG}.html" ] || \
+           [ -f "${OUT_DIR}/sub-${PARTICIPANT_LABEL}${SES_TAG}.html" ] || \
            [ -f "${OUT_DIR}/sub-${SUBJECT_LABEL}${SES_PATH}/dwi/sub-${SUBJECT_LABEL}${SES_TAG}_space-ACPC_desc-preproc_dwi.nii.gz" ]; then
             QSI_DONE=1
         fi
@@ -531,6 +532,7 @@ EOF
             --nthreads "${SLURM_CPUS_PER_TASK:-1}"
             --omp-nthreads "${SLURM_CPUS_PER_TASK:-1}"
             --subject-anatomical-reference sessionwise
+            --skip-bids-validation
         )
 
         if [ "${DRY_RUN}" = "1" ]; then
