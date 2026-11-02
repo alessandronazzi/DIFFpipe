@@ -103,7 +103,8 @@ build_patched_bids()
 
 QSIPrep (Singularity, --subject-anatomical-reference sessionwise)
     ├── input  : patched BIDS (or original if VBG skipped/unavailable)
-    └── output : <out>/sub-XX[_ses-YY].html + <out>/sub-XX/[ses-YY/]{anat,dwi}/
+    └── output : <out>/sub-XX/[ses-YY/]{anat,dwi,figures} + QC report
+                 (<out>/sub-XX.html, or <out>/sub-XX/ses-YY/sub-XX_ses-YY.html with sessions)
 
           ▼  (if COMPUTE_TENSORS=1)
 
@@ -251,7 +252,7 @@ OUTPUT_RES=1 ./DIFFpipe.sh /bids /out    # inline override wins
 | Key | Default | Description |
 |---|---|---|
 | `DRY_RUN` | `0` | Set to `1` to print the VBG and QSIPrep commands without executing them (the run is then reported as `(dry-run)` and the tensor stage is not run) |
-| `SKIP_EXISTING` | `1` | `1` = skip QSIPrep (and VBG) for runs whose output already exists: `sub-<label>.html` (or `sub-<label>_ses-<ses>.html` for sessions), or, for sessions, the session's preprocessed DWI. The tensor stage still runs (see §12). Set to `0` to re-run QSIPrep |
+| `SKIP_EXISTING` | `1` | `1` = skip QSIPrep (and VBG) for runs whose output already exists: the QC report (`<out_dir>/sub-<label>.html` for subjects without sessions; `<out_dir>/sub-<label>/ses-<ses>/sub-<label>_ses-<ses>.html` for sessions) or, for sessions, the session's preprocessed DWI. The tensor stage still runs (see §12). Set to `0` to re-run QSIPrep |
 | `CLEAN_WORK` | `0` | Set to `1` to delete the per-subject QSIPrep work directory and the VBG `proc_VBG` directory after each run, saving disk space |
 | `COMPUTE_TENSORS` | `1` | Set to `0` to run QSIPrep only and skip the whole MRtrix3/ANTs stage |
 
@@ -468,7 +469,7 @@ A run in both **Succeeded** and **VBG grafted** means VBG ran cleanly (or a prev
 
 ```bash
 # QSIPrep HTML report
-open /data/derivatives/sub-XX.html
+open /data/derivatives/sub-XX.html     # with sessions: /data/derivatives/sub-XX/ses-YY/sub-XX_ses-YY.html
 
 # Tensor, metrics, lesion masks
 ls /data/derivatives/sub-XX/features/
@@ -482,7 +483,7 @@ ls /data/derivatives/sub-XX/features/
 cat /data/derivatives/logs/XX_qsiprep_*.log
 ```
 
-With sessions, the report is `sub-XX_ses-YY.html`, the features are in `/data/derivatives/sub-XX/ses-YY/features/` with `_ses-YY` in every filename (e.g. `sub-XX_ses-YY_space-ACPC_res-2_FA.nii.gz`), and the log is `XX_ses-YY_qsiprep_*.log`.
+With sessions, the report is `/data/derivatives/sub-XX/ses-YY/sub-XX_ses-YY.html`, the features are in `/data/derivatives/sub-XX/ses-YY/features/` with `_ses-YY` in every filename (e.g. `sub-XX_ses-YY_space-ACPC_res-2_FA.nii.gz`), and the log is `XX_ses-YY_qsiprep_*.log`.
 
 ---
 
@@ -498,9 +499,11 @@ In the tree below, `[/ses-<ses>]` and `[_ses-<ses>]` are present only for subjec
 
 ```
 <out_dir>/
-├── sub-<label>[_ses-<ses>].html             ← QSIPrep QC report
+├── sub-<label>.html                         ← QSIPrep QC report (subjects WITHOUT sessions only)
 ├── sub-<label>/
 │   └── [ses-<ses>/]
+│       ├── sub-<label>_ses-<ses>.html       ← QSIPrep QC report (subjects WITH sessions only)
+│       ├── figures/                         ← QSIPrep report figures (with sessions)
 │       ├── anat/
 │       │   ├── *space-ACPC_desc-preproc_T1w.nii.gz
 │       │   ├── *from-anat_to-ACPC_mode-image_xfm.mat
@@ -528,6 +531,8 @@ In the tree below, `[/ses-<ses>]` and `[_ses-<ses>]` are present only for subjec
                                                (healthy mask, low-b DWI)
 ```
 
+> **Report location.** QSIPrep places the QC report at the top level of `<out_dir>` for subjects without sessions (as fMRIPrep does), but inside the session folder for subjects with sessions (together with `figures/`). DIFFpipe does not write or move it; it only checks for it when deciding whether a run is already done.
+>
 > **Transform location.** The ACPC→MNI transforms are written next to the ACPC T1w that is registered. When QSIPrep produced session-wise anatomical output (`sub-<label>/ses-<ses>/anat/`), they are stored there; otherwise (subject-level anatomical output, or a subject without sessions) they are stored in `sub-<label>/anat/`.
 >
 > The lesion-related files in `features/` only exist if a lesion mask was found and the QSIPrep anat→ACPC transform was available. Without a lesion mask, the MNI metrics are warped as-is, without NaN.
