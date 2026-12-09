@@ -7,7 +7,7 @@
 # -- Core Paths ---------------------------------------------------
 # Path to the QSIPrep singularity image
 
-CONTAINER_IMAGE="${WORK}/qsiprep.sif"
+CONTAINER_IMAGE=""
 
 # Path to the FreeSurfer license file
 # Defaults to $FREESURFER_HOME/license.txt if left empty
@@ -38,30 +38,30 @@ LESION_TYPE=""
 # Spatial resolution for the output grid (in mm)
 # Defaults to 2mm if left empty
 
-OUTPUT_RES=2
+OUTPUT_RES=""
 
 # -- Pipeline behaviour -------------------------------------------
 # Print the commands without actually running them
 # Defaults to 0 if left empty, set to 1 to enable
 
-DRY_RUN=0
+DRY_RUN=""
 
 # Skip subjects whose .html output summary already exists
 # Defaults to 1 if left empty, set to 0 to disable
 
-SKIP_EXISTING=1
+SKIP_EXISTING=""
 
 # Delete the per-subject work directories after each run (both fMRIPrep and VBG)
 # Defaults to 0 if left empty, set to 1 to enable
 
-CLEAN_WORK=1
+CLEAN_WORK=""
 
 # -- MRtrix3 Post-Processing --------------------------------------
 # Run MRtrix3 to compute FA, MD, AD, RD maps and mask out lesions
 # Requires MRtrix3 to be loaded in the environment
 # Defaults to 1 if left empty
 
-COMPUTE_TENSORS=1
+COMPUTE_TENSORS=""
 
 # -- Virtual Brain Grafting (VBG) ---------------------------------
 # VBG patches lesioned or artefact-corrupted T1w images with healthy
@@ -87,19 +87,19 @@ COMPUTE_TENSORS=1
 # Path to the KUL_VBG.sh binary
 # Auto-discovered from PATH if left empty, override here or at call-time
 
-VBG_BIN="${WORK}/KUL_VBG/KUL_VBG.sh"
+VBG_BIN=""
 
 # Enable VBG for all subjects
 # Defaults to 0 if left empty, set to 1 to enable
 
-VBG_ENABLED=1
+VBG_ENABLED=""
 
 # What to do when a subject has no lesion mask, or when VBG itself fails:
 #   1 = run the standard (un-grafted) fMRIPrep pipeline for that subject
 #   0 = skip the subject entirely and mark it in the summary
 # Defaults to 1 if left empty, set to 0 to disable
 
-VBG_FALLBACK=0
+VBG_FALLBACK=""
 
 # Path to inpainted T1w image
 # Tries to find it automatically if it's a parent folder's path
