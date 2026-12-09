@@ -19,3 +19,7 @@ keywords:
   - lesion
   - virtual brain grafting
   - BIDS
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25011386
+    description: "Concept DOI (all versions)"
